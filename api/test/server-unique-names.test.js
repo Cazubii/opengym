@@ -46,3 +46,10 @@ test('without UNIQUE_NAMES a passkey profile may share a name, as before', async
   const options = await startServer(t, {}, users);
   assert.equal((await options('Ana Souza')).status, 200);
 });
+
+test('on an invite-only instance, UNIQUE_NAMES does not tell someone without an invite whether a name is in use', async t => {
+  const options = await startServer(t, { UNIQUE_NAMES: '1', INVITE_ONLY: '1' }, users);
+  const r = await options('Ana Souza');
+  assert.equal(r.status, 403);
+  assert.equal(r.body.code, 'invite');
+});
