@@ -1,9 +1,9 @@
-// This deployment's own look on the built app: its name (APP_NAME, default ForLife) in place of
+// This deployment's own look on the built app: its name (APP_NAME, default GymClick) in place of
 // "openGym", and its accent (APP_ACCENT, default #ff6b35) as the default colour in place of the
 // green, so the tab, the installed app, the boot screen and every accent fill follow it.
 import fs from 'node:fs';
 import path from 'node:path';
-const name = process.env.APP_NAME || 'ForLife';
+const name = process.env.APP_NAME || 'GymClick';
 const acc = (process.env.APP_ACCENT || '#ff6b35').toLowerCase();
 const acc2 = process.env.APP_ACCENT_DARK || '#d9541f';   // pressed / second shade
 const ink = process.env.APP_ACCENT_INK || '#b8400f';     // accent as text on the light theme (4.5:1)
@@ -16,12 +16,18 @@ html = html.replace('</head>', override + '\n</head>');
 fs.writeFileSync('public/index.html', html);
 fs.writeFileSync('public/manifest.json', fs.readFileSync('public/manifest.json', 'utf8').replaceAll('openGym', name));
 
+// The deployment's own icons (icons/) over the app's, for the tab and the installed app.
+for (const f of ['icon-180.png', 'icon-512.png']) {
+  if (fs.existsSync(path.join('icons', f))) fs.copyFileSync(path.join('icons', f), path.join('public', f));
+}
+
 // Every "openGym" the app shows: the sign-in screen, Home, toasts, every language pack. Not one
 // that follows a "/", which is a link (github.com/…/openGym) that must keep working.
-const OWN_NAME = /(?<![\/\w])openGym(?!\w)/g;
+// Nor the credit to the original ("openGym ©", "the openGym project"), which must keep its name.
+const OWN_NAME = /(?<![\/\w])openGym(?!\w| ©| project)/g;
 
 // The same in what the server says itself: push notifications, the year-in-review message.
-for (const f of ['../../api/push-messages.js', '../../api/wrapped-copy.js', '../../api/nudge-copy.js']) {
+for (const f of ['../../api/push-messages.js', '../../api/wrapped-copy.js', '../../api/nudge-copy.js', '../../api/checkin-copy.js']) {
   try { fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(OWN_NAME, name)); } catch { /* not in this checkout */ }
 }
 

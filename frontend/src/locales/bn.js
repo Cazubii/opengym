@@ -1,5 +1,6 @@
 // Bengali UI strings. Keys are the English source strings (see lib/i18n.js).
 export default {
+  "Social": "সামাজিক",
   // --- What's new after an update, and the update nudge ---
   "New in {0}": "{0}-এ নতুন",
   "Shake your phone in December and the snow goes wild, like a snow globe.": "ডিসেম্বরে ফোন ঝাঁকান, আর তুষার স্নো গ্লোবের মতো পাগলের মতো ঘুরবে।",
@@ -4111,7 +4112,6 @@ export default {
   "Unfollow": "আনফলো করুন",
   "Your @ is how people find and follow you: 3 to 20 letters, numbers, dots or underscores.": "আপনার @ দিয়ে মানুষ আপনাকে খুঁজে পায় ও ফলো করে: ৩ থেকে ২০টি অক্ষর, সংখ্যা, বিন্দু বা আন্ডারস্কোর।",
   "Your profile": "আপনার প্রোফাইল",
-  "{0} stops syncing while Health is off. Nothing is disconnected, and it catches up once Health is back.": "“স্বাস্থ্য” বন্ধ থাকলে {0} সিঙ্ক হয় না। কিছুই বিচ্ছিন্ন হয় না, আর “স্বাস্থ্য” আবার চালু হলেই সব আপডেট হয়ে যায়।",
   "Screen orientation": "স্ক্রিনের দিক",
   "Only for openGym. Your phone’s auto-rotate stays as it is.": "শুধু openGym-এর জন্য। ফোনের অটো-রোটেট যেমন আছে তেমনই থাকে।",
   "Follow phone": "ফোনের মতো",

@@ -4,6 +4,7 @@
 import pt from './pt.js'
 
 export const PT_BR_OVERRIDES = {
+  "Social": "Social",
   "Accept": "Aceitar",
   "Choose your @": "Escolha seu @",
   "Couldn’t reach the server. Try again.": "Não foi possível falar com o servidor. Tente de novo.",

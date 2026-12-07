@@ -1401,11 +1401,20 @@ export default function Settings({ page = null, find = null, via = null, entryKe
           which build you are running, or whether an update actually installed. */}
       <div className="dim small sp-version">
         openGym v{__APP_VERSION__} · {t('free & open source (AGPL v3)')}<br />
+        {/* A rebranded build (deploy/vercel, VITE_SOURCE_URL): AGPL §13 asks for the modified source
+            where it runs, credit to the original stays, and the Gym visual media are not shipped. */}
+        {import.meta.env.VITE_SOURCE_URL ? <>
+          <a href={import.meta.env.VITE_SOURCE_URL} target="_blank" rel="noopener"><span>{t('Source code')}</span></a><br />
+          {'Based on openGym © Duarte Santos (AGPL v3). '}
+          <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener"><span>github.com/DuarteSantos8/openGym</span></a><br />
+          {'Exercise media are not included: they are licensed to the openGym project only.'}
+        </> : <>
         <a href="https://github.com/DuarteSantos8/openGym" target="_blank" rel="noopener"><span>{t('Source code')}</span></a><br />
         {/* Attribution the media licence asks for word for word (agreement §8c), so it is not translated.
             The spans keep each link's words above its neighbours' 44 px tap targets (index.css). */}
         Exercise media © Aliaksandr Makatserchyk, <a href="https://gymvisual.com/" target="_blank" rel="noopener"><span>Gym visual</span></a>, gymvisual.com.
         Media licensed for use in openGym only; see <a href="https://github.com/DuarteSantos8/openGym/blob/main/NOTICE.md" target="_blank" rel="noopener"><span>NOTICE.md</span></a>
+        </>}
       </div>
     </>,
 
