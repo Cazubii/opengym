@@ -2656,15 +2656,17 @@ const routes = {
     const body = await readBody(req);
     const name = text(body.name).trim().slice(0, 40);
     if (!name) return json(res, 400, { error: 'name required' });
-    // Asked here so the prompt for a passkey never comes up for a name that cannot be had, and
-    // again in verify, where another profile could have taken it meanwhile.
-    if (UNIQUE_NAMES && nameTaken(name)) return json(res, 409, NAME_TAKEN);
     const code = text(body.code).trim().toUpperCase();
     if (INVITE_ONLY && !db.invites.some(i => i.code === code && !i.usedBy && !i.revoked)) {
       // The rejected code itself is never recorded — a near-miss guess in the log is a liability.
       audit(req, 'auth.register.denied', { ok: false, name, msg: 'invite-rejected' });
       return json(res, 403, { error: 'a valid invite code is required', code: 'invite' });
     }
+    // Asked here so the prompt for a passkey never comes up for a name that cannot be had, and
+    // again in verify, where another profile could have taken it meanwhile. After the invite
+    // check, so on an invite-only instance only someone holding a valid code learns whether a
+    // name is in use.
+    if (UNIQUE_NAMES && nameTaken(name)) return json(res, 409, NAME_TAKEN);
     const uid = crypto.randomBytes(12).toString('base64url');
     const options = await generateRegistrationOptions({
       rpName: RP_NAME, rpID: RP_ID,
