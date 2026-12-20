@@ -62,6 +62,8 @@ const SCHEMA = [
 
 function writeLocal(rel, content) {
   const p = path.join(DATA, rel);
+  // A row names a file inside DATA_DIR, never one outside it.
+  if (path.isAbsolute(rel) || !path.resolve(p).startsWith(path.resolve(DATA) + path.sep)) throw new Error(`refusing to write outside DATA_DIR: ${rel}`);
   if (content == null) { try { fs.unlinkSync(p); } catch { /* gone */ } return; }
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, Buffer.from(content, 'base64'), { mode: 0o600 });
@@ -146,10 +148,18 @@ async function boot() {
   await reset();
 }
 
+// The API runs with TRUST_PROXY=1 here and believes CF-Connecting-IP first, for its throttles
+// and the audit log. Vercel is not behind Cloudflare and passes that header through as the
+// client sent it, so a caller could pick a fresh address for every guess. Vercel overwrites
+// X-Forwarded-For and X-Real-IP itself, so those are left for the API to read.
+const UNTRUSTED = ['cf-connecting-ip'];
+
 /** The request, sent to the API on loopback, with its answer held in full. */
 function run(req, body) {
+  const headers = { ...req.headers };
+  for (const h of UNTRUSTED) delete headers[h];
   return new Promise((resolve, reject) => {
-    const r = http.request({ host: '127.0.0.1', port: api.port, method: req.method, path: req.url, headers: req.headers }, res => {
+    const r = http.request({ host: '127.0.0.1', port: api.port, method: req.method, path: req.url, headers }, res => {
       const chunks = [];
       res.on('data', c => chunks.push(c));
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
